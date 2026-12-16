@@ -2,9 +2,17 @@
 
 A Windows desktop app for running your projects' dev commands, organised into groups you can start, stop and restart on their own. Its built-in MCP server lets AI agents run them too.
 
+![Commander with example projects: queue workers, a dev server and a scheduler running in groups, next to the output of the selected worker](docs/screenshot.png)
+
 Built with Electron, Vue 3 and TypeScript. Each command runs in a real terminal session (node-pty with ConPTY) and its output is shown with xterm.js.
 
 ## Install
+
+Download `Commander-Setup-<version>.exe` from the [latest release](https://github.com/GTCrais/commander/releases/latest) and run it. It installs Commander for your user on 64-bit (x64) Windows and adds Start menu and desktop shortcuts. The installer isn't code-signed, so Windows SmartScreen may say it "protected your PC". Choose **More info → Run anyway**.
+
+To update, quit Commander from its tray icon and run the new installer. Your projects are kept.
+
+### Build the installer yourself
 
 You need [Node.js](https://nodejs.org) 20.19+ or 22.12+.
 
@@ -15,7 +23,7 @@ npm install
 npm run dist
 ```
 
-This builds `dist\Commander Setup <version>.exe` for 64-bit (x64) Windows. Running it installs Commander for your user and adds Start menu and desktop shortcuts. The installer isn't code-signed, so the first time you run it Windows SmartScreen may say it "protected your PC". Choose **More info → Run anyway**.
+This builds `dist\Commander Setup <version>.exe`.
 
 ## Run from source
 

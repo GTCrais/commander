@@ -9,10 +9,13 @@ directories:
   output: dist
   buildResources: build
 
+# Keep every pattern in this one list. A "files" list under win or mac that only excludes things makes
+# electron-builder add the whole project folder (sources, test screenshots...).
 files:
   - out/**/*
   - package.json
-  # node-pty: no sources or debug symbols; each platform below drops the other platforms' binaries.
+  # node-pty: no sources or debug symbols, and only the binaries for the platform being built.
+  - '!node_modules/node-pty/prebuilds/!(${platform}-${arch})/**'
   - '!node_modules/node-pty/{src,deps,scripts,typings,third_party}/**'
   - '!node_modules/node-pty/**/*.pdb'
   - '!node_modules/node-addon-api/**'
@@ -24,6 +27,9 @@ asarUnpack:
 # node-pty ships prebuilt binaries that work with Electron as-is; don't compile from source.
 npmRebuild: false
 
+# Commander doesn't update itself, so leave out electron-builder's update file. Releases are uploaded by hand.
+publish: null
+
 win:
   icon: build/icon.png
   # The tray icon stays outside the app archive: Windows loads it straight from the file.
@@ -33,8 +39,6 @@ win:
   target:
     - target: nsis
       arch: [x64]
-  files:
-    - '!node_modules/node-pty/prebuilds/{darwin-arm64,darwin-x64,win32-arm64,linux-*}/**'
 
 nsis:
   oneClick: true
@@ -52,8 +56,6 @@ mac:
   target:
     - target: dmg
       arch: [arm64, x64]
-  files:
-    - '!node_modules/node-pty/prebuilds/win32-*/**'
   # Ad-hoc signature: no Apple Developer account needed, and it should be enough to open the app on the
   # Mac it was built on (Apple Silicon refuses unsigned apps). To share it with others, replace this
   # with your "Developer ID Application" certificate and turn hardenedRuntime back on to notarize.
