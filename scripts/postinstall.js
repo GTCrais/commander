@@ -1,5 +1,6 @@
-// node-pty 1.1.0 ships its macOS `spawn-helper` without the executable bit, which makes every
-// command fail with "posix_spawnp failed". Restore it after install. Nothing to do on Windows.
+// Only for macOS, where Commander has never been tested. node-pty 1.1.0 ships its macOS `spawn-helper`
+// without the executable bit, which should make every command fail with "posix_spawnp failed". Restore it
+// after install. Nothing to do on Windows.
 const fs = require('node:fs')
 const path = require('node:path')
 

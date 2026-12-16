@@ -423,8 +423,8 @@ function shellInvocation(command: string): [string, string | string[]] {
     return [process.env.ComSpec || 'cmd.exe', `/d /s /c "${command}"`]
   }
   if (process.platform === 'darwin') {
-    // Apps opened from the Dock get a bare PATH. An interactive login shell reads ~/.zprofile and
-    // ~/.zshrc, so Homebrew, nvm, fnm and Herd are found just like in Terminal.
+    // macOS (never tested): apps opened from the Dock get a bare PATH. An interactive login shell reads
+    // ~/.zprofile and ~/.zshrc, so Homebrew, nvm, fnm and Herd should be found just like in Terminal.
     return [process.env.SHELL || '/bin/zsh', ['-ilc', command]]
   }
   return [process.env.SHELL || '/bin/sh', ['-lc', command]]

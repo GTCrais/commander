@@ -1,7 +1,7 @@
 # npm run dist builds for the system you run it on:
 #   Windows -> dist\Commander Setup <version>.exe
-#   macOS   -> dist/Commander-<version>-arm64.dmg and dist/Commander-<version>.dmg (Intel)
-# A Mac build has to run on a Mac: Apple's packaging and signing tools only exist there.
+#   macOS   -> never tested; meant to make dist/Commander-<version>-arm64.dmg and dist/Commander-<version>.dmg (Intel)
+# A Mac build can only be made on a Mac: Apple's packaging and signing tools only exist there.
 appId: local.commander.app
 productName: Commander
 copyright: Commander
@@ -45,6 +45,7 @@ nsis:
   runAfterFinish: true
   deleteAppDataOnUninstall: false
 
+# Commander has never been tested on a Mac.
 mac:
   icon: build/icon.png
   category: public.app-category.developer-tools
@@ -53,8 +54,8 @@ mac:
       arch: [arm64, x64]
   files:
     - '!node_modules/node-pty/prebuilds/win32-*/**'
-  # Ad-hoc signature: no Apple Developer account needed, and enough for the app to run on the Mac
-  # it was built on (Apple Silicon refuses unsigned apps). To share it with others, replace this
+  # Ad-hoc signature: no Apple Developer account needed, and it should be enough to open the app on the
+  # Mac it was built on (Apple Silicon refuses unsigned apps). To share it with others, replace this
   # with your "Developer ID Application" certificate and turn hardenedRuntime back on to notarize.
   identity: '-'
   hardenedRuntime: false

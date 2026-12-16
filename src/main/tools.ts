@@ -119,7 +119,7 @@ export function registerTools(server: McpServer, store: Store, procs: ProcessMan
       title: 'Create command',
       description:
         'Add a command to a project. It is saved but not started: call start_command to run it. ' +
-        'Commands run through cmd.exe on Windows and the login shell on macOS.',
+        'Commands run through cmd.exe.',
       inputSchema: {
         project: projectRef,
         command: z.string().describe('The command line, e.g. "php artisan queue:work --queue=emails".'),

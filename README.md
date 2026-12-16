@@ -1,10 +1,10 @@
 # Commander
 
-A desktop app for running your projects' dev commands, organised into groups you can start, stop and restart on their own. Its built-in MCP server lets AI agents run them too.
+A Windows desktop app for running your projects' dev commands, organised into groups you can start, stop and restart on their own. Its built-in MCP server lets AI agents run them too.
 
-Built with Electron, Vue 3 and TypeScript. Each command runs in a real terminal session (node-pty, with ConPTY on Windows) and its output is shown with xterm.js.
+Built with Electron, Vue 3 and TypeScript. Each command runs in a real terminal session (node-pty with ConPTY) and its output is shown with xterm.js.
 
-## Install on Windows
+## Install
 
 You need [Node.js](https://nodejs.org) 20.19+ or 22.12+.
 
@@ -27,29 +27,18 @@ npm start
 
 That builds the app and opens it. For working on the app itself, `npm run dev` opens it with live reload. Electron downloads its runtime the first time it starts.
 
-## macOS
-
-Commander is written to run on macOS too, but it hasn't been tested on a Mac yet. The Mac build has to be made on a Mac: Apple's packaging and signing tools only exist there.
-
-1. On the Mac, clone the repo and run `npm install`. This also makes node-pty's macOS helper executable.
-2. Run `npm run dist`. You get `dist/Commander-<version>-arm64.dmg` for Apple Silicon and `dist/Commander-<version>.dmg` for Intel.
-
-The build has an ad-hoc signature, which is enough on the Mac that built it. To give it to other people, you need an Apple Developer ID and notarization (see the comments in `electron-builder.yml`).
-
-On macOS, commands run through your login shell (`zsh -ilc`), so the PATH from `~/.zshrc` (Homebrew, nvm, fnm, Herd) applies. Copy and paste in the terminal use Cmd+C / Cmd+V, and Ctrl+C interrupts the command.
-
 ## Using it
 
 - **Projects.** Add one with the **+** next to *Projects*: a name and a folder. Drag projects to reorder them, and right-click one for more options.
-- **Commands.** Use **+ Command** in a project. A command runs in the project folder, or in its own working folder if you set one, with optional environment variables (`KEY=value`, one per line). Commands run through `cmd.exe` on Windows and your login shell on macOS.
+- **Commands.** Use **+ Command** in a project. A command runs in the project folder, or in its own working folder if you set one, with optional environment variables (`KEY=value`, one per line). Commands run through `cmd.exe`.
   - *Start with the project*: the project's **Start** button starts it. Leave it off for one-off commands like `pnpm install`.
   - *Restart automatically*: starts it again whenever it exits on its own. The wait grows (1s, 2s, 4s… up to 30s) while it keeps failing.
 - **Groups.** Use **+ Group**, then drag commands between groups. To take a command out of a group, drag it to the *Ungrouped* area, which appears while you drag. Drag a group by its handle (⠿) to reorder groups.
   - ▶ starts the group's commands that aren't running, and ■ stops the group.
   - ↻ restarts the group's running and crashed commands. Commands you stopped yourself stay stopped, and other groups keep running.
-- **Terminal.** Shows the selected command's output, and you can type into it. On Windows, Ctrl+C copies when text is selected and otherwise interrupts the command, and Ctrl+V pastes. Right-click shows more options, and links open in your browser.
-- **Stopping.** Commander sends Ctrl+C, and on Windows it answers cmd's "Terminate batch job (Y/N)?" for you. If the command is still running after 3 seconds, Commander kills its whole process tree. Quitting asks first if anything is running, then stops everything.
-- **Closing.** On Windows, the close button hides Commander to the system tray, and your commands and the agents' MCP server keep running. Windows may put the icon behind the **^** arrow next to the clock; drag it out to keep it visible. Click the icon (or open Commander again) to bring the window back. Right-click it to quit, or to turn off *Keep running when the window is closed*, so that the close button quits instead. On macOS, closing the window quits.
+- **Terminal.** Shows the selected command's output, and you can type into it. Ctrl+C copies when text is selected and otherwise interrupts the command, and Ctrl+V pastes. Right-click shows more options, and links open in your browser.
+- **Stopping.** Commander sends Ctrl+C, and answers cmd's "Terminate batch job (Y/N)?" for you. If the command is still running after 3 seconds, Commander kills its whole process tree. Quitting asks first if anything is running, then stops everything.
+- **Closing.** The close button hides Commander to the system tray, and your commands and the agents' MCP server keep running. Windows may put the icon behind the **^** arrow next to the clock; drag it out to keep it visible. Click the icon (or open Commander again) to bring the window back. Right-click it to quit, or to turn off *Keep running when the window is closed*, so that the close button quits instead.
 
 ## AI agents (MCP)
 
@@ -81,12 +70,11 @@ For any other agent, add an HTTP (streamable) MCP server with the address and he
 
 ## Where things are saved
 
-Plain JSON files. You can back them up, or edit them while the app is closed.
+Plain JSON files in `%APPDATA%\Commander`. You can back them up, or edit them while the app is closed.
 
-- Windows: `%APPDATA%\Commander\commander.json`
-- macOS: `~/Library/Application Support/Commander/commander.json`
-
-In the same folder, `mcp.json` holds the MCP server's settings and token, and `settings.json` the close-to-tray setting.
+- `commander.json`: your projects, groups and commands
+- `mcp.json`: the MCP server's settings and token
+- `settings.json`: the close-to-tray setting
 
 ## Tests
 
@@ -107,5 +95,16 @@ The tests run the MCP server on a free port (`COMMANDER_MCP_PORT=0`), so they do
 
 ## Notes
 
-- `node-pty` ships ready-made builds, so its install script, which would compile from source, is turned off in `allowScripts` in `package.json`. Commander's own `postinstall` only fixes the macOS helper's file permission.
+- `node-pty` ships ready-made builds, so its install script, which would compile from source, is turned off in `allowScripts` in `package.json`.
 - The app icon is drawn in `build/icon.svg`, and the simpler tray icon in `build/tray.svg`. After editing them, run `npx electron scripts/make-icon.js` to render `build/icon.png`, or `npx electron scripts/make-tray-icon.js` to render `build/tray.ico`.
+
+## macOS: never tested
+
+Commander is a Windows app. The code has some macOS parts, but **Commander has never been tested on a Mac**, so it may not build or work there at all.
+
+If you want to try anyway, this is what it's meant to do:
+
+- **Build:** on a Mac, run `npm install` and `npm run dist`, which should make `.dmg` files in `dist`. They'd have an ad-hoc signature, meant only for the Mac that built them (see the comments in `electron-builder.yml`).
+- **Commands:** they should run through your login shell (`zsh -ilc`) instead of `cmd.exe`.
+- **Window:** there's no tray icon, so closing the window should quit.
+- **Data:** it should be saved in `~/Library/Application Support/Commander`.

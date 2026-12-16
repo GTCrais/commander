@@ -106,7 +106,7 @@ async function paste(): Promise<void> {
 
 function handleKey(event: KeyboardEvent): boolean {
   if (event.type !== 'keydown' || !term) return true
-  // macOS: Cmd+C / Cmd+V come from the Edit menu and Cmd+A from xterm itself; Ctrl+C always reaches the command.
+  // macOS (never tested): Cmd+C / Cmd+V should come from the Edit menu and Cmd+A from xterm itself, and Ctrl+C reach the command.
   if (state.platform === 'darwin') return true
   const key = event.key.toLowerCase()
   // Ctrl+C copies when text is selected, otherwise it goes to the command as usual.

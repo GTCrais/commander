@@ -80,7 +80,7 @@ function run(): void {
     win.on('restore', updateForwarding)
     win.on('maximize', updateForwarding)
 
-    // Quitting (the tray menu, the Quit menu item, Cmd+Q, or closing the window when it doesn't go to the tray)
+    // Quitting (the tray menu, the Quit menu item, or closing the window when it doesn't go to the tray)
     // asks first while commands are running.
     const confirmQuit = (): boolean => {
       const running = procs.activeCount()
@@ -183,8 +183,8 @@ function buildMenu(): Menu {
     ]
   }
   if (process.platform === 'darwin') {
-    // macOS: text fields need the Edit menu for Cmd+C / Cmd+V. Its shortcuts use Cmd,
-    // so Ctrl+C still reaches the terminal.
+    // macOS (never tested): text fields need the Edit menu for Cmd+C / Cmd+V. Its shortcuts use Cmd,
+    // so Ctrl+C should still reach the terminal.
     return Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, view, { role: 'windowMenu' }])
   }
   // Windows: no Edit menu, because its Ctrl+C / Ctrl+A shortcuts would be taken from the terminal.

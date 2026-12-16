@@ -4,11 +4,9 @@ dist/
 test-results/
 *.log
 *.tsbuildinfo
+.DS_Store
 
 # Local settings and secrets
 .env
 .env.*
 .claude/settings.local.json
-
-# macOS
-.DS_Store
