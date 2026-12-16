@@ -1,0 +1,60 @@
+# npm run dist builds for the system you run it on:
+#   Windows -> dist\Commander Setup <version>.exe
+#   macOS   -> dist/Commander-<version>-arm64.dmg and dist/Commander-<version>.dmg (Intel)
+# A Mac build has to run on a Mac: Apple's packaging and signing tools only exist there.
+appId: local.commander.app
+productName: Commander
+copyright: Commander
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - out/**/*
+  - package.json
+  # node-pty: no sources or debug symbols; each platform below drops the other platforms' binaries.
+  - '!node_modules/node-pty/{src,deps,scripts,typings,third_party}/**'
+  - '!node_modules/node-pty/**/*.pdb'
+  - '!node_modules/node-addon-api/**'
+
+# Native files must live outside the app archive to load.
+asarUnpack:
+  - node_modules/node-pty/**
+
+# node-pty ships prebuilt binaries that work with Electron as-is; don't compile from source.
+npmRebuild: false
+
+win:
+  icon: build/icon.png
+  # The tray icon stays outside the app archive: Windows loads it straight from the file.
+  extraResources:
+    - from: build/tray.ico
+      to: tray.ico
+  target:
+    - target: nsis
+      arch: [x64]
+  files:
+    - '!node_modules/node-pty/prebuilds/{darwin-arm64,darwin-x64,win32-arm64,linux-*}/**'
+
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Commander
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+
+mac:
+  icon: build/icon.png
+  category: public.app-category.developer-tools
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  files:
+    - '!node_modules/node-pty/prebuilds/win32-*/**'
+  # Ad-hoc signature: no Apple Developer account needed, and enough for the app to run on the Mac
+  # it was built on (Apple Silicon refuses unsigned apps). To share it with others, replace this
+  # with your "Developer ID Application" certificate and turn hardenedRuntime back on to notarize.
+  identity: '-'
+  hardenedRuntime: false

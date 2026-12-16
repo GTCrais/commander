@@ -1,0 +1,14 @@
+node_modules/
+out/
+dist/
+test-results/
+*.log
+*.tsbuildinfo
+
+# Local settings and secrets
+.env
+.env.*
+.claude/settings.local.json
+
+# macOS
+.DS_Store
