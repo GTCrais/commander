@@ -41,6 +41,7 @@ export type RunStatus = 'stopped' | 'running' | 'stopping' | 'exited' | 'crashed
 
 export interface RunInfo {
   status: RunStatus
+  /** null while not running, and for a moment after a start. */
   pid: number | null
   exitCode: number | null
   startedAt: number | null

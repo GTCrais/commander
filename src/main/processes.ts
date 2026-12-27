@@ -44,7 +44,8 @@ interface Output {
 interface Run {
   commandId: string
   pty: pty.IPty
-  pid: number
+  /** null until the process has started, see learnPid. */
+  pid: number | null
   stopRequested: boolean
   answeredBatchPrompt: boolean
   tail: string
@@ -143,7 +144,7 @@ export class ProcessManager {
     const run: Run = {
       commandId,
       pty: proc,
-      pid: proc.pid,
+      pid: proc.pid || null,
       stopRequested: false,
       answeredBatchPrompt: false,
       tail: '',
@@ -154,7 +155,7 @@ export class ProcessManager {
     entry.run = run
     this.setInfo(commandId, entry, {
       status: 'running',
-      pid: proc.pid,
+      pid: run.pid,
       exitCode: null,
       startedAt: Date.now(),
       endedAt: null,
@@ -308,7 +309,19 @@ export class ProcessManager {
     entry.restartTimer = null
   }
 
+  /**
+   * On Windows, node-pty starts the process a moment after spawn() returns: until then its pid is 0.
+   * It is known by the time the first output arrives, which every Windows terminal sends at once.
+   */
+  private learnPid(run: Run): void {
+    if (run.pid !== null || !run.pty.pid) return
+    run.pid = run.pty.pid
+    const entry = this.entries.get(run.commandId)
+    if (entry?.run === run) this.setInfo(run.commandId, entry, { ...entry.info, pid: run.pid })
+  }
+
   private handleData(run: Run, data: string): void {
+    this.learnPid(run)
     this.append(run.commandId, data)
     if (run.stopRequested && !run.answeredBatchPrompt && process.platform === 'win32') {
       run.tail = (run.tail + data.replace(ANSI, '')).slice(-200)
@@ -343,6 +356,13 @@ export class ProcessManager {
       return
     }
 
+    // Windows could not start the process: node-pty reports that as an exit, with Windows' error number.
+    if (run.pid === null && !run.pty.pid) {
+      this.notice(run.commandId, `Could not start${exitCode > 0 ? `: Windows error ${exitCode}` : ''}`, 'error')
+      this.fail(run.commandId, entry)
+      return
+    }
+
     const crashed = exitCode !== 0
     const status: RunStatus = crashed ? 'crashed' : 'exited'
     this.notice(run.commandId, crashed ? `✖ Exited with code ${exitCode} · ${time}` : `✔ Finished · ${time}`, crashed ? 'error' : 'dim')
@@ -365,7 +385,9 @@ export class ProcessManager {
 
   private forceKill(run: Run): void {
     run.killTimer = null
-    void killTree(run.pid).finally(() => {
+    this.learnPid(run)
+    // Without a pid nothing has started yet, and closing the terminal is enough.
+    void (run.pid === null ? Promise.resolve() : killTree(run.pid)).finally(() => {
       try {
         run.pty.kill()
       } catch {

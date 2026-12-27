@@ -7,7 +7,7 @@ export function clock(ms: number | null): string {
 export function describeRun(info: RunInfo, now: number): string {
   switch (info.status) {
     case 'running':
-      return `Running · PID ${info.pid} · started ${clock(info.startedAt)}`
+      return `Running${info.pid === null ? '' : ` · PID ${info.pid}`} · started ${clock(info.startedAt)}`
     case 'stopping':
       return 'Stopping…'
     case 'stopped':

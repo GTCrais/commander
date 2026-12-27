@@ -1,7 +1,7 @@
 {
   "name": "commander",
   "productName": "Commander",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Organise and run your projects' dev commands",
   "author": "Commander",
   "private": true,
@@ -21,7 +21,7 @@
     "postinstall": "node scripts/postinstall.js"
   },
   "dependencies": {
-    "node-pty": "^1.1.0"
+    "node-pty": "1.2.0-beta.19"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

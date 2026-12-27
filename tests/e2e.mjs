@@ -156,7 +156,7 @@ try {
   const autoStarted = ['worker-a', 'worker-b', 'web', 'batch', 'tree']
   await waitFor('auto-start commands running', async () => {
     const rt = await runtime()
-    return autoStarted.every((n) => rt[ids[n]]?.status === 'running')
+    return autoStarted.every((n) => rt[ids[n]]?.status === 'running' && rt[ids[n]].pid)
   })
   const rt0 = await runtime()
   check('Start runs the auto-start commands', autoStarted.every((n) => rt0[ids[n]]?.status === 'running'))
@@ -182,6 +182,8 @@ try {
     return (
       rt[ids['worker-a']].status === 'running' &&
       rt[ids['worker-b']].status === 'running' &&
+      rt[ids['worker-a']].pid &&
+      rt[ids['worker-b']].pid &&
       rt[ids['worker-a']].pid !== before.a &&
       rt[ids['worker-b']].pid !== before.b
     )
@@ -227,6 +229,18 @@ try {
   await page.waitForTimeout(2500)
   const rt3 = await runtime()
   check('Stop cancels auto-restart', rt3[ids.crash].restartAt === null && rt3[ids.crash].status !== 'running', rt3[ids.crash].status)
+
+  // ---- a command Windows can't start (its command line is too long) fails without being retried
+  if (process.platform === 'win32') {
+    const tooLong = await add(null, { name: 'too-long', command: `echo ${'x'.repeat(33000)}`, autoStart: false, autoRestart: true })
+    await api(({ id }) => window.api.start(id), { id: tooLong })
+    const refused = await waitFor('failed start reported', async () => {
+      const info = (await runtime())[tooLong]
+      return info?.status === 'crashed' ? info : null
+    })
+    check("a command that can't start fails and isn't retried", refused.exitCode === null && refused.restartAt === null, JSON.stringify(refused))
+    await api(({ p, id }) => window.api.deleteCommand(p, id), { p: projectId, id: tooLong })
+  }
 
   // ---- drag a command from Ungrouped into the Frontend group
   await drag(
